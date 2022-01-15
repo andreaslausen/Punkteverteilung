@@ -12,20 +12,24 @@ struct NotenSchemaView: View {
     var noten : [Note]
     
     var body: some View {
-        VStack {
-            
-            ForEach(noten) { note in
-                HStack {
-                    Text(String(note.prozentObergrenze).padding5)
-                    Text(" - ")
-                    Text(String(note.prozentUntergrenze).padding5)
-                    Text("%")
-                    Text(String(note.bezeichnung))
+            VStack {
+                ForEach(noten) { note in
+                    HStack {
+                        Text(String(note.prozentObergrenze)).frame(width: 50, alignment: .trailing)
+                        Text("-")
+                        Text(String(note.prozentUntergrenze)).frame(width: 50, alignment: .leading)
+                        Text("%")
+                        Text(String(note.bezeichnung))
+                    }.font(.system(.body, design: .monospaced))
+                    
                 }
             }
+            .padding(20)
+            .background(Color.yellow)
+        
+            .cornerRadius(20)
         }
     }
-}
 
 struct NotenSchemaView_Previews: PreviewProvider {
     static var previews: some View {

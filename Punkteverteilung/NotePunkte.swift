@@ -13,11 +13,12 @@ struct NotePunkte {
     var punkteUntergrenze : Double
     var bezeichnung : String
     var text : String {
-        return "\("\(punkteObergrenze) P".padding5)\t-\t\("\(punkteUntergrenze) P".padding5)\t\(bezeichnung)"
+//        return "\("\(round(punkteObergrenze * 100) / 100)\tP".padding5)\t-\t\("\(round(punkteUntergrenze) / 100)\tP".padding5)\t\(bezeichnung)"
+        return "\("\(String(format: "%.1f", punkteObergrenze))".padding5)\t-\t\("\(String(format: "%.1f", punkteUntergrenze))".padding5)\tP\t\(bezeichnung)"
     }
 }
 
 extension String {
-    var padding5 : String {return self.padding(toLength: 5, withPad: " ", startingAt: 0)}
+    var padding5: String {return self.padding(toLength:5, withPad: " ", startingAt: 0)}
 
 }

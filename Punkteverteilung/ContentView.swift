@@ -13,11 +13,11 @@ struct ContentView: View {
     
     @State private var gesamtpunktzahl = 20
     
-    let formatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .none
-        return formatter
-    }()
+//    let formatter: NumberFormatter = {
+//        let formatter = NumberFormatter()
+//        formatter.numberStyle = .none
+//        return formatter
+//    }()
     
     var body: some View {
         VStack {

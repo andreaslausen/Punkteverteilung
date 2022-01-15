@@ -12,7 +12,10 @@ struct NotenPunkteView: View {
     @Binding var notenSchema: NotenSchema
     
     var body: some View {
-        Text(notenSchema.berechnen())
+        Text(notenSchema.berechnen()).font(.system(.body, design: .monospaced))
+            .padding(20)
+            .background(Color.blue)
+            .cornerRadius(20)
     }
 }
 

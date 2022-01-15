@@ -15,10 +15,13 @@ struct NotenSchema {
     func berechnen() -> String {
         var punkteText = ""
         
-        for note in self.noten {
+        for (index, note) in self.noten.enumerated() {
             punkteText.append(note.berechnePunkte(gesamtPunktzahl: gesamtPunktzahl).text)
-            punkteText.append("\n")
+            if index < self.noten.endIndex-1 {
+                punkteText.append("\n")
+            }
         }
+        
         return punkteText
     }
 }
