@@ -12,10 +12,17 @@ struct NotenPunkteView: View {
     @Binding var notenSchema: NotenSchema
     
     var body: some View {
-        Text(notenSchema.berechnen()).font(.system(.body, design: .monospaced))
+        
+            VStack {
+                Text("Punkte").font(.title).multilineTextAlignment(.leading).padding(.bottom)
+                Text(notenSchema.berechnen()).font(.system(.body, design: .monospaced))
+                    
+            }
             .padding(20)
-            .background(Color.blue)
+            .background(Color(hex: 0xF2CC8F))
             .cornerRadius(20)
+            .shadow(radius: 5)
+        
     }
 }
 
