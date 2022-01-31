@@ -15,11 +15,12 @@ struct NotenPunkteView: View {
         
             VStack {
                 Text("Punkte").font(.title).multilineTextAlignment(.leading).padding(.bottom)
+                    .foregroundColor(Colors.background)
                 Text(notenSchema.berechnen()).font(.system(.body, design: .monospaced))
-                    
+                    .foregroundColor(Colors.background)
             }
             .padding(20)
-            .background(Color(hex: 0xF2CC8F))
+            .background(Colors.notenPunkte)
             .cornerRadius(20)
             .shadow(radius: 5)
         

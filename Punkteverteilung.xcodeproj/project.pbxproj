@@ -13,6 +13,8 @@
 		E176F228278C948D00BF0F4F /* NotenSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = E176F227278C948D00BF0F4F /* NotenSchema.swift */; };
 		E176F22A278C951800BF0F4F /* NotenSchemaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E176F229278C951800BF0F4F /* NotenSchemaView.swift */; };
 		E176F22C278C998400BF0F4F /* NotenPunkteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E176F22B278C998400BF0F4F /* NotenPunkteView.swift */; };
+		E1B9C50E279E788200766BD2 /* ImpressumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B9C50D279E788200766BD2 /* ImpressumView.swift */; };
+		E1BD20B027A7A7E4007A0137 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BD20AF27A7A7E4007A0137 /* Colors.swift */; };
 		E1F636A5277906F1001F02B9 /* PunkteverteilungApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F636A4277906F1001F02B9 /* PunkteverteilungApp.swift */; };
 		E1F636A7277906F1001F02B9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F636A6277906F1001F02B9 /* ContentView.swift */; };
 		E1F636A9277906F4001F02B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E1F636A8277906F4001F02B9 /* Assets.xcassets */; };
@@ -46,6 +48,8 @@
 		E176F227278C948D00BF0F4F /* NotenSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotenSchema.swift; sourceTree = "<group>"; };
 		E176F229278C951800BF0F4F /* NotenSchemaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotenSchemaView.swift; sourceTree = "<group>"; };
 		E176F22B278C998400BF0F4F /* NotenPunkteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotenPunkteView.swift; sourceTree = "<group>"; };
+		E1B9C50D279E788200766BD2 /* ImpressumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImpressumView.swift; sourceTree = "<group>"; };
+		E1BD20AF27A7A7E4007A0137 /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		E1F636A1277906F1001F02B9 /* Punkteverteilung.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Punkteverteilung.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1F636A4277906F1001F02B9 /* PunkteverteilungApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PunkteverteilungApp.swift; sourceTree = "<group>"; };
 		E1F636A6277906F1001F02B9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -116,6 +120,8 @@
 				E176F227278C948D00BF0F4F /* NotenSchema.swift */,
 				E176F229278C951800BF0F4F /* NotenSchemaView.swift */,
 				E176F22B278C998400BF0F4F /* NotenPunkteView.swift */,
+				E1B9C50D279E788200766BD2 /* ImpressumView.swift */,
+				E1BD20AF27A7A7E4007A0137 /* Colors.swift */,
 			);
 			path = Punkteverteilung;
 			sourceTree = "<group>";
@@ -276,7 +282,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				E1F636A7277906F1001F02B9 /* ContentView.swift in Sources */,
+				E1BD20B027A7A7E4007A0137 /* Colors.swift in Sources */,
 				E11CE675278ACC7A007973A0 /* Noten.swift in Sources */,
+				E1B9C50E279E788200766BD2 /* ImpressumView.swift in Sources */,
 				E1F636A5277906F1001F02B9 /* PunkteverteilungApp.swift in Sources */,
 				E176F22A278C951800BF0F4F /* NotenSchemaView.swift in Sources */,
 				E176F228278C948D00BF0F4F /* NotenSchema.swift in Sources */,
