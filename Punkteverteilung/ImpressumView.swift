@@ -23,6 +23,7 @@ struct ImpressumView: View {
     Umsatzsteuer-Identifikationsnummer (USt-IdNr.): DE344359429
     """)
                 .tint(Colors.tint)
+                .padding()
             Spacer()
         }
     }
