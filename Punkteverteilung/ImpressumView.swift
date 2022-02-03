@@ -18,7 +18,7 @@ struct ImpressumView: View {
     31141 Hildesheim
     
     Telefon: 0151 42853750
-    E-Mail: info@andreaslausen.com
+    E-Mail: apps@andreaslausen.com
     
     Umsatzsteuer-Identifikationsnummer (USt-IdNr.): DE344359429
     """)
