@@ -93,7 +93,36 @@
   tbody th { text-align: center; font-size: 1.15rem; width: 2.6rem; }
   tbody tr + tr > * { border-top: 1px solid rgba(246,247,244,.18); }
   td.pkt { font-weight: 700; font-size: 1.05rem; }
-  td.pct { opacity: .8; }
+  td.pct { white-space: nowrap; }
+  td.pct input {
+    font: inherit;
+    width: 3.1rem;
+    padding: .25rem .2rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: rgba(246,247,244,.12);
+    border: 1px solid rgba(246,247,244,.3);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  td.pct input:focus-visible { outline-color: var(--on-dark); outline-offset: 1px; }
+  td.pct input[aria-invalid="true"] { border-color: #ffb4a8; }
+  td.pct .u { opacity: .8; font-size: .85em; margin-left: .15rem; }
+  .reset {
+    display: block;
+    margin: .6rem auto 0;
+    font: inherit;
+    font-size: .85rem;
+    color: inherit;
+    background: transparent;
+    border: 1px solid rgba(246,247,244,.35);
+    border-radius: 999px;
+    padding: .35rem .9rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .reset[hidden] { display: none; }
   th:last-child, td:last-child { padding-right: .6rem; }
   /* Spalten "Untergrenze" optisch von "Obergrenze" absetzen */
   .gap { padding-left: .75rem; }
@@ -137,15 +166,16 @@
       </thead>
       <tbody id="rows"></tbody>
     </table>
+    <button type="button" class="reset" id="reset" hidden>Prozentgrenzen zurücksetzen</button>
   </section>
 
-  <p class="hint" id="hint">Punkte = Prozent × Gesamtpunkte, gerundet auf zwei Nachkommastellen.</p>
+  <p class="hint" id="hint">Punkte = Prozent × Gesamtpunkte, gerundet auf zwei Nachkommastellen. Die Prozentgrenzen sind bearbeitbar.</p>
 </main>
 
 <script>
 (function () {
-  // Prozentgrenzen aus der Tabelle: [Note, Obergrenze %, Untergrenze %]
-  var NOTEN = [
+  // Standard-Prozentgrenzen: [Note, Obergrenze %, Untergrenze %]
+  var DEFAULT_NOTEN = [
     [1, 100, 97],
     [2,  96, 86],
     [3,  85, 68],
@@ -156,6 +186,7 @@
   var DEFAULT_TOTAL = 31;
   var MAX_TOTAL = 100000;
   var KEY = "punkteverteilung.gesamtpunkte";
+  var KEY_GRENZEN = "punkteverteilung.grenzen";
 
   var input = document.getElementById("total");
   var rows = document.getElementById("rows");
@@ -172,15 +203,85 @@
     return Math.min(Math.max(Math.round(n * 100) / 100, 0), MAX_TOTAL);
   }
 
-  function render(total) {
-    rows.innerHTML = NOTEN.map(function (n) {
-      return "<tr><th scope='row'>" + n[0] + "</th>" +
-        "<td class='pct'>" + n[1] + " %</td>" +
-        "<td class='pct'>" + n[2] + " %</td>" +
-        "<td class='pkt gap'>" + fmt.format(punkte(n[1], total)) + "</td>" +
-        "<td class='pkt'>" + fmt.format(punkte(n[2], total)) + "</td></tr>";
-    }).join("");
+  function parsePct(text) {
+    var n = parseFloat(String(text).trim().replace(",", "."));
+    if (!isFinite(n) || n < 0 || n > 100) return null;
+    return Math.round(n * 100) / 100;
   }
+
+  // Bearbeitbare Grenzen: Kopie der Standardwerte, ggf. aus localStorage überschrieben
+  var noten = DEFAULT_NOTEN.map(function (n) { return n.slice(); });
+  try {
+    var g = JSON.parse(localStorage.getItem(KEY_GRENZEN));
+    if (Array.isArray(g) && g.length === noten.length) {
+      var ok = g.every(function (r) {
+        return Array.isArray(r) && r.length === 2 && r.every(function (v) { return typeof v === "number" && v >= 0 && v <= 100; });
+      });
+      if (ok) g.forEach(function (r, i) { noten[i][1] = r[0]; noten[i][2] = r[1]; });
+    }
+  } catch (e) {}
+
+  function isDefault() {
+    return noten.every(function (n, i) { return n[1] === DEFAULT_NOTEN[i][1] && n[2] === DEFAULT_NOTEN[i][2]; });
+  }
+  var resetBtn = document.getElementById("reset");
+  function saveGrenzen() {
+    resetBtn.hidden = isDefault();
+    try {
+      if (isDefault()) localStorage.removeItem(KEY_GRENZEN);
+      else localStorage.setItem(KEY_GRENZEN, JSON.stringify(noten.map(function (n) { return [n[1], n[2]]; })));
+    } catch (e) {}
+  }
+
+  var pktCells = [];
+  var pctInputs = [];
+  var NAMES = ["Obergrenze", "Untergrenze"];
+
+  function build() {
+    rows.innerHTML = noten.map(function (n, i) {
+      return "<tr><th scope='row'>" + n[0] + "</th>" +
+        [1, 2].map(function (k) {
+          return "<td class='pct'><input type='text' inputmode='decimal' autocomplete='off' data-i='" + i + "' data-k='" + k + "'" +
+            " aria-label='Note " + n[0] + " " + NAMES[k - 1] + " in Prozent' value='" + fmt.format(n[k]) + "'>" +
+            "<span class='u'>%</span></td>";
+        }).join("") +
+        "<td class='pkt gap'></td><td class='pkt'></td></tr>";
+    }).join("");
+    pctInputs = [].slice.call(rows.querySelectorAll("input"));
+    pktCells = [].slice.call(rows.querySelectorAll("td.pkt"));
+  }
+
+  function render(total) {
+    noten.forEach(function (n, i) {
+      pktCells[i * 2].textContent = fmt.format(punkte(n[1], total));
+      pktCells[i * 2 + 1].textContent = fmt.format(punkte(n[2], total));
+    });
+  }
+
+  build();
+  resetBtn.hidden = isDefault();
+
+  rows.addEventListener("input", function (e) {
+    var el = e.target, v = parsePct(el.value);
+    el.setAttribute("aria-invalid", v === null ? "true" : "false");
+    if (v === null) return;
+    noten[+el.dataset.i][+el.dataset.k] = v;
+    saveGrenzen();
+    render(total);
+  });
+  rows.addEventListener("focusout", function (e) {
+    var el = e.target;
+    el.value = fmt.format(noten[+el.dataset.i][+el.dataset.k]);
+    el.setAttribute("aria-invalid", "false");
+  });
+  rows.addEventListener("focusin", function (e) { e.target.select(); });
+
+  resetBtn.addEventListener("click", function () {
+    DEFAULT_NOTEN.forEach(function (n, i) { noten[i][1] = n[1]; noten[i][2] = n[2]; });
+    pctInputs.forEach(function (el) { el.value = fmt.format(noten[+el.dataset.i][+el.dataset.k]); el.setAttribute("aria-invalid", "false"); });
+    saveGrenzen();
+    render(total);
+  });
 
   var total = DEFAULT_TOTAL;
   try {
