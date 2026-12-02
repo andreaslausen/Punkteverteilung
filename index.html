@@ -135,22 +135,6 @@
   .gap { padding-left: .75rem; }
 
   .hint { color: var(--muted); font-size: .85rem; margin: .9rem .25rem 0; text-align: center; }
-  .install { text-align: center; margin-top: 1.25rem; }
-  .install[hidden] { display: none; }
-  .install button {
-    font: inherit;
-    font-weight: 600;
-    color: #fff;
-    background: var(--tint);
-    border: 0;
-    border-radius: 999px;
-    padding: .7rem 1.3rem;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .install button:active { filter: brightness(.9); }
-  .install p { margin: .75rem .25rem 0; font-size: .9rem; color: var(--muted); }
-  .install p[hidden] { display: none; }
   @media (min-width: 480px) {
     h1 { font-size: 1.7rem; }
     .card { padding: 1.25rem 1rem 1rem; }
@@ -193,11 +177,6 @@
   </section>
 
   <p class="hint" id="hint">Punkte = Prozent × Gesamtpunkte, gerundet auf zwei Nachkommastellen. Die Prozentgrenzen sind bearbeitbar.</p>
-
-  <section class="install" id="install" hidden>
-    <button type="button" id="installBtn">Zum Home-Bildschirm hinzufügen</button>
-    <p id="installHelp" hidden>Tippe unten in Safari auf <strong>Teilen</strong> (Quadrat mit Pfeil), scrolle im Menü etwas nach unten und wähle <strong>„Zum Home-Bildschirm“</strong>.</p>
-  </section>
 </main>
 
 <script>
@@ -341,24 +320,6 @@
     var next = d > 0 ? Math.floor(base + 1e-9) + 1 : Math.ceil(base - 1e-9) - 1;
     set(Math.min(Math.max(next, 0), MAX_TOTAL), true);
   }
-  // "Zum Home-Bildschirm": iOS erlaubt es Webseiten nicht, den Dialog direkt auszulösen.
-  // Wir öffnen stattdessen das Teilen-Menü und zeigen die nötigen Schritte an.
-  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var standalone = navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-  if (isIOS && !standalone) {
-    var box = document.getElementById("install");
-    var help = document.getElementById("installHelp");
-    box.hidden = false;
-    document.getElementById("installBtn").addEventListener("click", function () {
-      help.hidden = false;
-      if (navigator.share) {
-        navigator.share({ title: document.title, url: location.href.split("#")[0] }).catch(function () {});
-      }
-    });
-  }
-
   document.getElementById("minus").addEventListener("click", function () { step(-1); });
   document.getElementById("plus").addEventListener("click", function () { step(1); });
 })();
