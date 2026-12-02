@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#034078">
+<title>Punkteverteilung</title>
+<meta name="description" content="Rechnet die Punktgrenzen der Noten 1 bis 6 aus der Gesamtpunktzahl einer Klassenarbeit aus.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #fefcfb;
+    --text: #1b2733;
+    --muted: #5b6b7a;
+    --tint: #1282a2;
+    --schema: #034078;
+    --punkte: #001f54;
+    --on-dark: #fefcfb;
+    --card: #ffffff;
+    --line: #d9e0e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1520;
+      --text: #e8eef3;
+      --muted: #9fb0bf;
+      --tint: #4fb8d6;
+      --card: #14202d;
+      --line: #263646;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main { max-width: 34rem; margin: 0 auto; padding: 1rem 16px 2rem; }
+  h1 { font-size: 1.4rem; margin: .5rem 0 1.25rem; text-align: center; }
+
+  .total {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .total label { display: block; font-weight: 600; margin-bottom: .6rem; text-align: center; }
+  .stepper { display: flex; gap: .6rem; align-items: stretch; justify-content: center; }
+  .stepper button, .stepper input {
+    font: inherit;
+    font-size: 1.4rem;
+    height: 3.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .stepper button {
+    width: 3.5rem;
+    background: var(--tint);
+    border-color: var(--tint);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .stepper button:active { filter: brightness(.9); }
+  .stepper input {
+    width: 6.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  :focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+
+  .card {
+    border-radius: 20px;
+    padding: 1rem .5rem .75rem;
+    color: var(--on-dark);
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    background: var(--schema);
+  }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.15rem; text-align: center; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: .55rem .25rem; text-align: right; }
+  thead th { font-weight: 600; font-size: .72rem; opacity: .85; vertical-align: bottom; }
+  thead tr:first-child th { font-size: .85rem; opacity: 1; padding-bottom: .1rem; }
+  thead tr:first-child th[colspan] { text-align: center; border-bottom: 1px solid rgba(254,252,251,.35); }
+  tbody th { text-align: center; font-size: 1.15rem; width: 2.6rem; }
+  tbody tr + tr > * { border-top: 1px solid rgba(254,252,251,.18); }
+  td.pkt { font-weight: 700; font-size: 1.05rem; }
+  td.pct { opacity: .8; }
+  th:last-child, td:last-child { padding-right: .6rem; }
+  /* Spalten "Untergrenze" optisch von "Obergrenze" absetzen */
+  .gap { padding-left: .75rem; }
+
+  .hint { color: var(--muted); font-size: .85rem; margin: .9rem .25rem 0; text-align: center; }
+  @media (min-width: 480px) {
+    h1 { font-size: 1.7rem; }
+    .card { padding: 1.25rem 1rem 1rem; }
+    thead th { font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Punkteverteilung</h1>
+
+  <section class="total">
+    <label for="total">Gesamtpunkte</label>
+    <div class="stepper">
+      <button type="button" id="minus" aria-label="Gesamtpunkte verringern">−</button>
+      <input id="total" type="text" inputmode="decimal" autocomplete="off" value="31" aria-describedby="hint">
+      <button type="button" id="plus" aria-label="Gesamtpunkte erhöhen">+</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tbl">
+    <h2 id="tbl">Notenschlüssel</h2>
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2" scope="col">Note</th>
+          <th colspan="2" scope="colgroup">Prozent</th>
+          <th colspan="2" scope="colgroup" class="gap">Punkte</th>
+        </tr>
+        <tr>
+          <th scope="col">Ober&shy;grenze</th>
+          <th scope="col">Unter&shy;grenze</th>
+          <th scope="col" class="gap">Ober&shy;grenze</th>
+          <th scope="col">Unter&shy;grenze</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <p class="hint" id="hint">Punkte = Prozent × Gesamtpunkte, gerundet auf zwei Nachkommastellen.</p>
+</main>
+
+<script>
+(function () {
+  // Prozentgrenzen aus der Tabelle: [Note, Obergrenze %, Untergrenze %]
+  var NOTEN = [
+    [1, 100, 97],
+    [2,  96, 86],
+    [3,  85, 68],
+    [4,  67, 50],
+    [5,  49, 30],
+    [6,  29,  0]
+  ];
+  var DEFAULT_TOTAL = 31;
+  var MAX_TOTAL = 100000;
+  var KEY = "punkteverteilung.gesamtpunkte";
+
+  var input = document.getElementById("total");
+  var rows = document.getElementById("rows");
+  var fmt = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+
+  // Prozent * Gesamtpunkte / 100, auf 2 Nachkommastellen (ganzzahlig gerechnet, ohne Float-Fehler)
+  function punkte(prozent, total) {
+    return Math.round(prozent * Math.round(total * 100) / 100) / 100;
+  }
+
+  function parse(text) {
+    var n = parseFloat(String(text).trim().replace(",", "."));
+    if (!isFinite(n)) return null;
+    return Math.min(Math.max(Math.round(n * 100) / 100, 0), MAX_TOTAL);
+  }
+
+  function render(total) {
+    rows.innerHTML = NOTEN.map(function (n) {
+      return "<tr><th scope='row'>" + n[0] + "</th>" +
+        "<td class='pct'>" + n[1] + " %</td>" +
+        "<td class='pct'>" + n[2] + " %</td>" +
+        "<td class='pkt gap'>" + fmt.format(punkte(n[1], total)) + "</td>" +
+        "<td class='pkt'>" + fmt.format(punkte(n[2], total)) + "</td></tr>";
+    }).join("");
+  }
+
+  var total = DEFAULT_TOTAL;
+  try {
+    var saved = parse(localStorage.getItem(KEY));
+    if (saved !== null && saved > 0) total = saved;
+  } catch (e) {}
+
+  function set(value, writeInput) {
+    total = value;
+    if (writeInput) input.value = fmt.format(total);
+    try { localStorage.setItem(KEY, String(total)); } catch (e) {}
+    render(total);
+  }
+
+  input.value = fmt.format(total);
+  render(total);
+
+  // Beim Tippen live aktualisieren; ungültige/leere Eingabe wird erst beim Verlassen korrigiert
+  input.addEventListener("input", function () {
+    var v = parse(input.value);
+    if (v !== null) set(v, false);
+  });
+  input.addEventListener("blur", function () { set(total, true); });
+  input.addEventListener("focus", function () { input.select(); });
+
+  function step(d) {
+    var base = parse(input.value);
+    if (base === null) base = total;
+    var next = d > 0 ? Math.floor(base + 1e-9) + 1 : Math.ceil(base - 1e-9) - 1;
+    set(Math.min(Math.max(next, 0), MAX_TOTAL), true);
+  }
+  document.getElementById("minus").addEventListener("click", function () { step(-1); });
+  document.getElementById("plus").addEventListener("click", function () { step(1); });
+})();
+</script>
+</body>
+</html>
